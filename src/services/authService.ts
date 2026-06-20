@@ -17,6 +17,8 @@ type UserResponse = {
   email: string
   role: string
   profilePhotoPath?: string
+  nim?: string
+  totalPoinTak?: number
 }
 
 type AuthResponse = {
