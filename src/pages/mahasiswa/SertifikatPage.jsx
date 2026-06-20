@@ -95,7 +95,7 @@ function SertifikatPage() {
   }
 
   return (
-    <DashboardLayout title="Sertifikat Saya">
+    <DashboardLayout title="Sertifikat Saya" mainClassName="min-h-screen bg-[#F4F3FC] px-5 py-6 lg:px-8">
       <div className="mx-auto max-w-6xl py-6">
         <section className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div>

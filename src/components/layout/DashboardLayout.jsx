@@ -9,11 +9,13 @@ function DashboardLayout({
   homePath,
   brandSubtitle,
   searchPlaceholder,
+  hideTopbar = false,
+  mainClassName = 'px-5 py-6 lg:px-8',
 }) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
 
   return (
-    <div className="min-h-screen bg-[#F7F7FD] font-sans text-textDark">
+    <div className="min-h-screen bg-white font-sans text-textDark">
       <Sidebar
         isOpen={isSidebarOpen}
         onClose={() => setIsSidebarOpen(false)}
@@ -21,13 +23,15 @@ function DashboardLayout({
         homePath={homePath}
         brandSubtitle={brandSubtitle}
       />
-      <div className="min-h-screen lg:pl-[260px]">
-        <Topbar
-          title={title}
-          onMenuClick={() => setIsSidebarOpen(true)}
-          searchPlaceholder={searchPlaceholder}
-        />
-        <main className="px-5 py-6 lg:px-8">{children}</main>
+      <div className="min-h-screen lg:pl-[246px]">
+        {!hideTopbar ? (
+          <Topbar
+            title={title}
+            onMenuClick={() => setIsSidebarOpen(true)}
+            searchPlaceholder={searchPlaceholder}
+          />
+        ) : null}
+        <main className={mainClassName}>{children}</main>
       </div>
     </div>
   )

@@ -6,62 +6,8 @@ import { API_BASE_URL } from '../../../lib/api'
 const CATEGORY_OPTIONS = [
   { value: 'SEMINAR', label: 'Seminar' },
   { value: 'BOOTCAMP', label: 'Bootcamp' },
-  { value: 'WEBINAR', label: 'Webinar' },
   { value: 'LOMBA', label: 'Lomba' },
   { value: 'KEPANITIAAN', label: 'Kepanitiaan' },
-]
-
-const dummyProgressEvents = [
-  {
-    id: 'dummy-progress-intelecta',
-    namaKegiatan: 'Intelecta Cup',
-    kategori: 'LOMBA',
-    tanggalMulai: '2026-06-21',
-    jumlahPendaftar: 42,
-    poinTak: 15,
-    statusKegiatan: 'WAJIB',
-    statusPublikasi: 'AKTIF',
-  },
-  {
-    id: 'dummy-progress-seminar',
-    namaKegiatan: 'Seminar Karier',
-    kategori: 'SEMINAR',
-    tanggalMulai: '2026-06-24',
-    jumlahPendaftar: 78,
-    poinTak: 10,
-    statusKegiatan: 'PILIHAN',
-    statusPublikasi: 'AKTIF',
-  },
-  {
-    id: 'dummy-progress-bootcamp',
-    namaKegiatan: 'Bootcamp Web',
-    kategori: 'BOOTCAMP',
-    tanggalMulai: '2026-06-28',
-    jumlahPendaftar: 35,
-    poinTak: 20,
-    statusKegiatan: 'PILIHAN',
-    statusPublikasi: 'DRAFT',
-  },
-  {
-    id: 'dummy-progress-webinar',
-    namaKegiatan: 'Webinar Data Insight',
-    kategori: 'WEBINAR',
-    tanggalMulai: '2026-07-08',
-    jumlahPendaftar: 24,
-    poinTak: 5,
-    statusKegiatan: 'PILIHAN',
-    statusPublikasi: 'AKTIF',
-  },
-  {
-    id: 'dummy-progress-panitia',
-    namaKegiatan: 'Kepanitiaan Expo',
-    kategori: 'KEPANITIAAN',
-    tanggalMulai: '2026-07-12',
-    jumlahPendaftar: 16,
-    poinTak: 12,
-    statusKegiatan: 'WAJIB',
-    statusPublikasi: 'AKTIF',
-  },
 ]
 
 const normalizeValue = (value) => String(value || '').trim().toUpperCase()
@@ -155,8 +101,7 @@ const mapEvent = (event) => {
 function EOEventsTable({ events = [], selectedEventId = '', isLoading = false, errorMessage = '', onDelete }) {
   const navigate = useNavigate()
   const [categoryFilter, setCategoryFilter] = useState('ALL')
-  const shouldUseDummyEvents = !isLoading && events.length === 0
-  const sourceEvents = shouldUseDummyEvents ? dummyProgressEvents : events
+  const sourceEvents = events
   const selectedEvents = selectedEventId ? sourceEvents.filter((event) => String(event.id) === String(selectedEventId)) : sourceEvents
   const filteredEvents = selectedEvents.filter((event) => categoryFilter === 'ALL' || normalizeValue(event.kategori || event.category) === categoryFilter)
   const mappedEvents = filteredEvents.map(mapEvent)
@@ -184,7 +129,7 @@ function EOEventsTable({ events = [], selectedEventId = '', isLoading = false, e
         </div>
       </div>
 
-      {errorMessage && !shouldUseDummyEvents ? (
+      {errorMessage ? (
         <div className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-600">
           {errorMessage}
         </div>

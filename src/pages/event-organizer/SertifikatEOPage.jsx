@@ -78,53 +78,6 @@ const getStatusMeta = (status) => {
   return { label: 'Draft', className: 'bg-[#F0F2FF] text-[#5368EA]', dotClassName: 'bg-[#7A8BFF]' }
 }
 
-const dummyCertificateEvents = [
-  {
-    id: 'cert-intelecta',
-    namaKegiatan: 'Intelecta Cup',
-    kategori: 'LOMBA',
-    statusPublikasi: 'AKTIF',
-    tanggalMulai: '2026-06-21',
-    waktuMulai: '09:00',
-    lokasi: 'Auditorium Telkom University',
-    jumlahPendaftar: 42,
-    jumlahSertifikatTerbit: 18,
-  },
-  {
-    id: 'cert-seminar-karier',
-    namaKegiatan: 'Seminar Karier',
-    kategori: 'SEMINAR',
-    statusPublikasi: 'AKTIF',
-    tanggalMulai: '2026-06-24',
-    waktuMulai: '13:00',
-    lokasi: 'Gedung Damar',
-    jumlahPendaftar: 78,
-    jumlahSertifikatTerbit: 52,
-  },
-  {
-    id: 'cert-bootcamp-web',
-    namaKegiatan: 'Bootcamp Web',
-    kategori: 'BOOTCAMP',
-    statusPublikasi: 'DRAFT',
-    tanggalMulai: '2026-06-28',
-    waktuMulai: '10:00',
-    lokasi: 'Lab Programming FIT',
-    jumlahPendaftar: 35,
-    jumlahSertifikatTerbit: 0,
-  },
-  {
-    id: 'cert-kepanitiaan-expo',
-    namaKegiatan: 'Kepanitiaan Expo',
-    kategori: 'KEPANITIAAN',
-    statusPublikasi: 'AKTIF',
-    tanggalMulai: '2026-07-02',
-    waktuMulai: '08:30',
-    lokasi: 'Student Center',
-    jumlahPendaftar: 26,
-    jumlahSertifikatTerbit: 11,
-  },
-]
-
 function CertificateListView({ events, isLoading, errorMessage, onSelectEvent }) {
   return (
     <>
@@ -191,8 +144,8 @@ function CertificateListView({ events, isLoading, errorMessage, onSelectEvent })
                           <CalendarDays className="h-5 w-5" strokeWidth={2.4} />
                         </div>
                         <div>
-                          <p className="max-w-[210px] truncate text-[15px] font-black leading-tight text-[#202433]">{getEventName(event)}</p>
-                          <p className="mt-1 text-xs font-extrabold text-[#5368EA]">Kategori: {String(getEventCategory(event)).toUpperCase()}</p>
+                          <p className="max-w-[210px] truncate text-[15px] font-bold leading-tight text-[#202433]">{getEventName(event)}</p>
+                          <p className="mt-1 text-xs font-semibold text-[#5368EA]">Kategori: {String(getEventCategory(event)).toUpperCase()}</p>
                         </div>
                       </div>
                     </td>
@@ -550,15 +503,10 @@ function SertifikatEOPage() {
       setIsLoading(true)
       setErrorMessage('')
       const data = await getEOSertifikatKegiatan()
-      setEvents(data.length > 0 ? data : dummyCertificateEvents)
+      setEvents(data)
     } catch (error) {
-      if (error.status === 401) {
-        handleRequestError(error, 'Gagal memuat data sertifikat.')
-        return
-      }
-
-      setEvents(dummyCertificateEvents)
-      setErrorMessage('')
+      setEvents([])
+      handleRequestError(error, 'Gagal memuat data sertifikat.')
     } finally {
       setIsLoading(false)
     }

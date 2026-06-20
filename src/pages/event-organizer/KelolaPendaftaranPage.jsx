@@ -162,140 +162,6 @@ const saveCompletedEvent = (event, registrants) => {
   )
 }
 
-const dummyEvents = [
-  {
-    id: 'dummy-intelecta',
-    namaKegiatan: 'Intelecta Cup',
-    kategori: 'LOMBA',
-    tanggal: '2026-06-16',
-    tanggalMulai: '2026-06-15',
-    tanggalSelesai: '2026-06-16',
-    jumlahPendaftar: 15,
-    kuotaPeserta: 100,
-    isDummy: true,
-  },
-  {
-    id: 'dummy-seminar-karier',
-    namaKegiatan: 'Seminar Karier',
-    kategori: 'SEMINAR',
-    tanggal: '2026-06-26',
-    tanggalMulai: '2026-06-26',
-    tanggalSelesai: '2026-06-26',
-    jumlahPendaftar: 10,
-    kuotaPeserta: 80,
-    isDummy: true,
-  },
-  {
-    id: 'dummy-bootcamp-web',
-    namaKegiatan: 'Bootcamp Web',
-    kategori: 'BOOTCAMP',
-    tanggal: '2026-06-28',
-    tanggalMulai: '2026-06-28',
-    tanggalSelesai: '2026-06-29',
-    jumlahPendaftar: 10,
-    kuotaPeserta: 60,
-    isDummy: true,
-  },
-  {
-    id: 'dummy-kepanitiaan-expo',
-    namaKegiatan: 'Kepanitiaan Expo',
-    kategori: 'KEPANITIAAN',
-    tanggal: '2026-07-02',
-    tanggalMulai: '2026-07-02',
-    tanggalSelesai: '2026-07-04',
-    jumlahPendaftar: 10,
-    kuotaPeserta: 50,
-    isDummy: true,
-  },
-  {
-    id: 'dummy-webinar-data',
-    namaKegiatan: 'Webinar Data Insight',
-    kategori: 'WEBINAR',
-    tanggal: '2026-07-08',
-    tanggalMulai: '2026-07-08',
-    tanggalSelesai: '2026-07-08',
-    jumlahPendaftar: 3,
-    kuotaPeserta: 120,
-    isDummy: true,
-  },
-  {
-    id: 'dummy-lomba-poster',
-    namaKegiatan: 'Lomba Poster Digital',
-    kategori: 'LOMBA',
-    tanggal: '2026-07-12',
-    tanggalMulai: '2026-07-12',
-    tanggalSelesai: '2026-07-13',
-    jumlahPendaftar: 2,
-    kuotaPeserta: 75,
-    isDummy: true,
-  },
-]
-
-const dummyRegistrantsByEvent = {
-  'dummy-intelecta': [
-    { id: 'int-1', namaMahasiswa: 'Alya Maharani', nim: '1301223011', programStudi: 'S1 Informatika', email: 'alya@student.telkomuniversity.ac.id', nomorWhatsApp: '081234560011', tanggalDaftar: '2026-06-17', status: 'PENDING', alasan: 'Ingin mengikuti kompetisi dan menambah pengalaman.' },
-    { id: 'int-2', namaMahasiswa: 'Bima Pratama', nim: '1301223022', programStudi: 'S1 Sistem Informasi', email: 'bima@student.telkomuniversity.ac.id', nomorWhatsApp: '081234560022', tanggalDaftar: '2026-06-17', status: 'DITERIMA', alasan: 'Tertarik dengan bidang inovasi digital.' },
-    { id: 'int-3', namaMahasiswa: 'Nadia Fitri', nim: '1301223033', programStudi: 'S1 Rekayasa Perangkat Lunak', email: 'nadia@student.telkomuniversity.ac.id', nomorWhatsApp: '081234560033', tanggalDaftar: '2026-06-18', status: 'PENDING', alasan: 'Mau ikut lomba bersama tim kampus.' },
-    { id: 'int-4', namaMahasiswa: 'Rizky Ananda', nim: '1301223044', programStudi: 'S1 Data Sains', email: 'rizky@student.telkomuniversity.ac.id', nomorWhatsApp: '081234560044', tanggalDaftar: '2026-06-18', status: 'DITOLAK', alasan: 'Mendaftar untuk kategori business case.' },
-    { id: 'int-5', namaMahasiswa: 'Dewi Lestari', nim: '1301223055', programStudi: 'S1 Informatika', email: 'dewi@student.telkomuniversity.ac.id', nomorWhatsApp: '081234560055', tanggalDaftar: '2026-06-19', status: 'PENDING', alasan: 'Ingin mengasah skill presentasi.' },
-    { id: 'int-6', namaMahasiswa: 'Farhan Maulana', nim: '1301223066', programStudi: 'S1 Sistem Informasi', email: 'farhan@student.telkomuniversity.ac.id', nomorWhatsApp: '081234560066', tanggalDaftar: '2026-06-19', status: 'DITERIMA', alasan: 'Tertarik ikut cabang UI/UX challenge.' },
-    { id: 'int-7', namaMahasiswa: 'Salsa Putri', nim: '1301223077', programStudi: 'S1 Desain Komunikasi Visual', email: 'salsa@student.telkomuniversity.ac.id', nomorWhatsApp: '081234560077', tanggalDaftar: '2026-06-20', status: 'PENDING', alasan: 'Mau ikut kategori poster digital.' },
-    { id: 'int-8', namaMahasiswa: 'Kevin Ardiansyah', nim: '1301223088', programStudi: 'S1 Informatika', email: 'kevin@student.telkomuniversity.ac.id', nomorWhatsApp: '081234560088', tanggalDaftar: '2026-06-20', status: 'DITERIMA', alasan: 'Mengikuti lomba untuk portofolio.' },
-    { id: 'int-9', namaMahasiswa: 'Maya Salsabila', nim: '1301223099', programStudi: 'S1 Manajemen Bisnis Telekomunikasi', email: 'maya@student.telkomuniversity.ac.id', nomorWhatsApp: '081234560099', tanggalDaftar: '2026-06-21', status: 'PENDING', alasan: 'Ingin belajar kompetisi bisnis.' },
-    { id: 'int-10', namaMahasiswa: 'Iqbal Ramadhan', nim: '1301223100', programStudi: 'S1 Teknik Industri', email: 'iqbal@student.telkomuniversity.ac.id', nomorWhatsApp: '081234560100', tanggalDaftar: '2026-06-21', status: 'PENDING', alasan: 'Tertarik pada lomba inovasi produk.' },
-    { id: 'int-11', namaMahasiswa: 'Cahya Wibowo', nim: '1301223111', programStudi: 'S1 Informatika', email: 'cahya@student.telkomuniversity.ac.id', nomorWhatsApp: '081234560111', tanggalDaftar: '2026-06-22', status: 'PENDING', alasan: 'Ingin mengikuti kategori ide bisnis digital.' },
-    { id: 'int-12', namaMahasiswa: 'Laras Sekar', nim: '1301223122', programStudi: 'S1 Sistem Informasi', email: 'laras@student.telkomuniversity.ac.id', nomorWhatsApp: '081234560122', tanggalDaftar: '2026-06-22', status: 'DITERIMA', alasan: 'Mau menambah pengalaman kompetisi.' },
-    { id: 'int-13', namaMahasiswa: 'Tegar Pamungkas', nim: '1301223133', programStudi: 'S1 Rekayasa Perangkat Lunak', email: 'tegar@student.telkomuniversity.ac.id', nomorWhatsApp: '081234560133', tanggalDaftar: '2026-06-23', status: 'PENDING', alasan: 'Tertarik mengikuti final pitch.' },
-    { id: 'int-14', namaMahasiswa: 'Nisa Oktaviani', nim: '1301223144', programStudi: 'S1 Data Sains', email: 'nisa@student.telkomuniversity.ac.id', nomorWhatsApp: '081234560144', tanggalDaftar: '2026-06-23', status: 'DITOLAK', alasan: 'Ingin mengikuti lomba analisis data.' },
-    { id: 'int-15', namaMahasiswa: 'Hafiz Maulana', nim: '1301223155', programStudi: 'S1 Teknik Industri', email: 'hafiz@student.telkomuniversity.ac.id', nomorWhatsApp: '081234560155', tanggalDaftar: '2026-06-24', status: 'PENDING', alasan: 'Mau mengembangkan proposal inovasi.' },
-  ],
-  'dummy-seminar-karier': [
-    { id: 'sem-1', namaMahasiswa: 'Rara Anggraini', nim: '1201224011', programStudi: 'S1 Akuntansi', email: 'rara@student.telkomuniversity.ac.id', nomorWhatsApp: '082233440011', tanggalDaftar: '2026-06-17', status: 'PENDING', alasan: 'Ingin memahami persiapan karier.' },
-    { id: 'sem-2', namaMahasiswa: 'Fahmi Hidayat', nim: '1201224022', programStudi: 'S1 Manajemen', email: 'fahmi@student.telkomuniversity.ac.id', nomorWhatsApp: '082233440022', tanggalDaftar: '2026-06-18', status: 'DITERIMA', alasan: 'Butuh insight magang dan CV.' },
-    { id: 'sem-3', namaMahasiswa: 'Lina Permata', nim: '1201224033', programStudi: 'S1 Administrasi Bisnis', email: 'lina@student.telkomuniversity.ac.id', nomorWhatsApp: '082233440033', tanggalDaftar: '2026-06-18', status: 'PENDING', alasan: 'Ingin belajar personal branding.' },
-    { id: 'sem-4', namaMahasiswa: 'Bagas Saputra', nim: '1201224044', programStudi: 'S1 Ilmu Komunikasi', email: 'bagas@student.telkomuniversity.ac.id', nomorWhatsApp: '082233440044', tanggalDaftar: '2026-06-19', status: 'DITERIMA', alasan: 'Tertarik sesi interview practice.' },
-    { id: 'sem-5', namaMahasiswa: 'Citra Nuraini', nim: '1201224055', programStudi: 'S1 Digital Public Relations', email: 'citra@student.telkomuniversity.ac.id', nomorWhatsApp: '082233440055', tanggalDaftar: '2026-06-19', status: 'DITOLAK', alasan: 'Mendaftar untuk sesi career talk.' },
-    { id: 'sem-6', namaMahasiswa: 'Aditya Nugraha', nim: '1201224066', programStudi: 'S1 Manajemen', email: 'aditya@student.telkomuniversity.ac.id', nomorWhatsApp: '082233440066', tanggalDaftar: '2026-06-20', status: 'PENDING', alasan: 'Ingin tahu peluang kerja fresh graduate.' },
-    { id: 'sem-7', namaMahasiswa: 'Putri Amelia', nim: '1201224077', programStudi: 'S1 Akuntansi', email: 'putri@student.telkomuniversity.ac.id', nomorWhatsApp: '082233440077', tanggalDaftar: '2026-06-20', status: 'PENDING', alasan: 'Mau memperbaiki CV.' },
-    { id: 'sem-8', namaMahasiswa: 'Dimas Firmansyah', nim: '1201224088', programStudi: 'S1 Ilmu Komunikasi', email: 'dimas@student.telkomuniversity.ac.id', nomorWhatsApp: '082233440088', tanggalDaftar: '2026-06-21', status: 'DITERIMA', alasan: 'Ingin networking dengan pembicara.' },
-    { id: 'sem-9', namaMahasiswa: 'Hana Zahra', nim: '1201224099', programStudi: 'S1 Administrasi Bisnis', email: 'hana@student.telkomuniversity.ac.id', nomorWhatsApp: '082233440099', tanggalDaftar: '2026-06-21', status: 'PENDING', alasan: 'Mau belajar career planning.' },
-    { id: 'sem-10', namaMahasiswa: 'Yoga Prasetyo', nim: '1201224100', programStudi: 'S1 Manajemen', email: 'yoga@student.telkomuniversity.ac.id', nomorWhatsApp: '082233440100', tanggalDaftar: '2026-06-22', status: 'PENDING', alasan: 'Mencari referensi industri.' },
-  ],
-  'dummy-bootcamp-web': [
-    { id: 'boot-1', namaMahasiswa: 'Naufal Akbar', nim: '1401225011', programStudi: 'S1 Informatika', email: 'naufal@student.telkomuniversity.ac.id', nomorWhatsApp: '083344550011', tanggalDaftar: '2026-06-18', status: 'DITERIMA', alasan: 'Ingin belajar React dari dasar.' },
-    { id: 'boot-2', namaMahasiswa: 'Tiara Melati', nim: '1401225022', programStudi: 'S1 Sistem Informasi', email: 'tiara@student.telkomuniversity.ac.id', nomorWhatsApp: '083344550022', tanggalDaftar: '2026-06-18', status: 'PENDING', alasan: 'Mau membuat website organisasi.' },
-    { id: 'boot-3', namaMahasiswa: 'Reza Fahlevi', nim: '1401225033', programStudi: 'S1 Rekayasa Perangkat Lunak', email: 'reza@student.telkomuniversity.ac.id', nomorWhatsApp: '083344550033', tanggalDaftar: '2026-06-19', status: 'PENDING', alasan: 'Meningkatkan skill frontend.' },
-    { id: 'boot-4', namaMahasiswa: 'Annisa Rahma', nim: '1401225044', programStudi: 'S1 Informatika', email: 'annisa@student.telkomuniversity.ac.id', nomorWhatsApp: '083344550044', tanggalDaftar: '2026-06-19', status: 'DITERIMA', alasan: 'Ingin punya project portofolio.' },
-    { id: 'boot-5', namaMahasiswa: 'Gilang Mahendra', nim: '1401225055', programStudi: 'S1 Sistem Komputer', email: 'gilang@student.telkomuniversity.ac.id', nomorWhatsApp: '083344550055', tanggalDaftar: '2026-06-20', status: 'DITOLAK', alasan: 'Mendaftar untuk kelas backend.' },
-    { id: 'boot-6', namaMahasiswa: 'Sarah Oktavia', nim: '1401225066', programStudi: 'S1 Data Sains', email: 'sarah@student.telkomuniversity.ac.id', nomorWhatsApp: '083344550066', tanggalDaftar: '2026-06-20', status: 'PENDING', alasan: 'Ingin belajar deployment web.' },
-    { id: 'boot-7', namaMahasiswa: 'Reno Wijaya', nim: '1401225077', programStudi: 'S1 Informatika', email: 'reno@student.telkomuniversity.ac.id', nomorWhatsApp: '083344550077', tanggalDaftar: '2026-06-21', status: 'DITERIMA', alasan: 'Mau ikut latihan slicing UI.' },
-    { id: 'boot-8', namaMahasiswa: 'Intan Safira', nim: '1401225088', programStudi: 'S1 Sistem Informasi', email: 'intan@student.telkomuniversity.ac.id', nomorWhatsApp: '083344550088', tanggalDaftar: '2026-06-21', status: 'PENDING', alasan: 'Mau menguasai dasar HTML CSS JS.' },
-    { id: 'boot-9', namaMahasiswa: 'Fikri Alamsyah', nim: '1401225099', programStudi: 'S1 Rekayasa Perangkat Lunak', email: 'fikri@student.telkomuniversity.ac.id', nomorWhatsApp: '083344550099', tanggalDaftar: '2026-06-22', status: 'PENDING', alasan: 'Ingin belajar kolaborasi Git.' },
-    { id: 'boot-10', namaMahasiswa: 'Meisya Kirana', nim: '1401225100', programStudi: 'S1 Informatika', email: 'meisya@student.telkomuniversity.ac.id', nomorWhatsApp: '083344550100', tanggalDaftar: '2026-06-22', status: 'DITERIMA', alasan: 'Ingin mengikuti kelas lanjutan.' },
-  ],
-  'dummy-kepanitiaan-expo': [
-    { id: 'kep-1', namaMahasiswa: 'Jihan Aulia', nim: '1501226011', programStudi: 'S1 Ilmu Komunikasi', email: 'jihan@student.telkomuniversity.ac.id', nomorWhatsApp: '084455660011', tanggalDaftar: '2026-06-19', status: 'PENDING', alasan: 'Ingin bergabung di divisi acara.' },
-    { id: 'kep-2', namaMahasiswa: 'Arif Setiawan', nim: '1501226022', programStudi: 'S1 Manajemen', email: 'arif@student.telkomuniversity.ac.id', nomorWhatsApp: '084455660022', tanggalDaftar: '2026-06-19', status: 'DITERIMA', alasan: 'Punya pengalaman menjadi LO.' },
-    { id: 'kep-3', namaMahasiswa: 'Vina Kartika', nim: '1501226033', programStudi: 'S1 Digital Public Relations', email: 'vina@student.telkomuniversity.ac.id', nomorWhatsApp: '084455660033', tanggalDaftar: '2026-06-20', status: 'PENDING', alasan: 'Tertarik menjadi humas.' },
-    { id: 'kep-4', namaMahasiswa: 'Daffa Maulana', nim: '1501226044', programStudi: 'S1 Administrasi Bisnis', email: 'daffa@student.telkomuniversity.ac.id', nomorWhatsApp: '084455660044', tanggalDaftar: '2026-06-20', status: 'DITOLAK', alasan: 'Mendaftar untuk divisi sponsorship.' },
-    { id: 'kep-5', namaMahasiswa: 'Nabila Sari', nim: '1501226055', programStudi: 'S1 Desain Komunikasi Visual', email: 'nabila@student.telkomuniversity.ac.id', nomorWhatsApp: '084455660055', tanggalDaftar: '2026-06-21', status: 'DITERIMA', alasan: 'Ingin masuk divisi kreatif.' },
-    { id: 'kep-6', namaMahasiswa: 'Rangga Putra', nim: '1501226066', programStudi: 'S1 Teknik Industri', email: 'rangga@student.telkomuniversity.ac.id', nomorWhatsApp: '084455660066', tanggalDaftar: '2026-06-21', status: 'PENDING', alasan: 'Tertarik bagian logistik.' },
-    { id: 'kep-7', namaMahasiswa: 'Siti Khadijah', nim: '1501226077', programStudi: 'S1 Akuntansi', email: 'siti@student.telkomuniversity.ac.id', nomorWhatsApp: '084455660077', tanggalDaftar: '2026-06-22', status: 'PENDING', alasan: 'Ingin membantu divisi keuangan.' },
-    { id: 'kep-8', namaMahasiswa: 'Rafi Nugroho', nim: '1501226088', programStudi: 'S1 Manajemen', email: 'rafi@student.telkomuniversity.ac.id', nomorWhatsApp: '084455660088', tanggalDaftar: '2026-06-22', status: 'DITERIMA', alasan: 'Punya pengalaman koordinasi acara.' },
-    { id: 'kep-9', namaMahasiswa: 'Elsa Puspita', nim: '1501226099', programStudi: 'S1 Ilmu Komunikasi', email: 'elsa@student.telkomuniversity.ac.id', nomorWhatsApp: '084455660099', tanggalDaftar: '2026-06-23', status: 'PENDING', alasan: 'Ingin menjadi MC support.' },
-    { id: 'kep-10', namaMahasiswa: 'Ilham Fadli', nim: '1501226100', programStudi: 'S1 Sistem Informasi', email: 'ilham@student.telkomuniversity.ac.id', nomorWhatsApp: '084455660100', tanggalDaftar: '2026-06-23', status: 'PENDING', alasan: 'Tertarik mengelola ticketing.' },
-  ],
-  'dummy-webinar-data': [
-    { id: 'web-1', namaMahasiswa: 'Nanda Prakoso', nim: '1601227011', programStudi: 'S1 Data Sains', email: 'nanda@student.telkomuniversity.ac.id', nomorWhatsApp: '085566770011', tanggalDaftar: '2026-06-24', status: 'PENDING', alasan: 'Ingin belajar data analytics.' },
-    { id: 'web-2', namaMahasiswa: 'Aurelia Putri', nim: '1601227022', programStudi: 'S1 Informatika', email: 'aurelia@student.telkomuniversity.ac.id', nomorWhatsApp: '085566770022', tanggalDaftar: '2026-06-24', status: 'DITERIMA', alasan: 'Tertarik materi visualisasi data.' },
-    { id: 'web-3', namaMahasiswa: 'Raka Firmansyah', nim: '1601227033', programStudi: 'S1 Sistem Informasi', email: 'raka@student.telkomuniversity.ac.id', nomorWhatsApp: '085566770033', tanggalDaftar: '2026-06-25', status: 'PENDING', alasan: 'Mau ikut sesi sharing praktisi.' },
-  ],
-  'dummy-lomba-poster': [
-    { id: 'pos-1', namaMahasiswa: 'Mira Andini', nim: '1701228011', programStudi: 'S1 Desain Komunikasi Visual', email: 'mira@student.telkomuniversity.ac.id', nomorWhatsApp: '086677880011', tanggalDaftar: '2026-06-25', status: 'PENDING', alasan: 'Ingin mengirim karya poster.' },
-    { id: 'pos-2', namaMahasiswa: 'Farel Nugroho', nim: '1701228022', programStudi: 'S1 Ilmu Komunikasi', email: 'farel@student.telkomuniversity.ac.id', nomorWhatsApp: '086677880022', tanggalDaftar: '2026-06-26', status: 'DITERIMA', alasan: 'Tertarik lomba desain kampanye.' },
-  ],
-}
-
 function KelolaPendaftaranPage() {
   const navigate = useNavigate()
   const [organizerName, setOrganizerName] = useState(getStoredUser()?.name || 'Event Organizer')
@@ -340,16 +206,14 @@ function KelolaPendaftaranPage() {
         if (!kegiatan) return
 
         const completedIds = new Set(getCompletedEvents().map((item) => String(item.id || item.kegiatanId)))
-        const displayedEvents = (kegiatan.length > 0 ? kegiatan : dummyEvents).filter((event) => !completedIds.has(String(event.id)))
+        const displayedEvents = kegiatan.filter((event) => !completedIds.has(String(event.id)))
         setEvents(displayedEvents)
         setSelectedEventId(displayedEvents[0]?.id ?? null)
       })
       .catch((error) => {
-        const completedIds = new Set(getCompletedEvents().map((item) => String(item.id || item.kegiatanId)))
-        const displayedEvents = dummyEvents.filter((event) => !completedIds.has(String(event.id)))
-        setEvents(displayedEvents)
-        setSelectedEventId(displayedEvents[0]?.id ?? null)
-        console.warn(error.message || 'Gagal memuat data kegiatan. Menampilkan data dummy sementara.')
+        setEvents([])
+        setSelectedEventId(null)
+        setErrorMessage(error.message || 'Gagal memuat data kegiatan.')
       })
       .finally(() => {
         setIsLoadingEvents(false)
@@ -359,15 +223,6 @@ function KelolaPendaftaranPage() {
   useEffect(() => {
     if (!selectedEventId) {
       setRegistrants([])
-      return
-    }
-
-    const selectedEvent = events.find((event) => event.id === selectedEventId)
-
-    if (selectedEvent?.isDummy) {
-      setRegistrants(dummyRegistrantsByEvent[selectedEventId] || [])
-      setIsLoadingRegistrants(false)
-      setErrorMessage('')
       return
     }
 
@@ -430,22 +285,6 @@ function KelolaPendaftaranPage() {
   )
 
   const handleUpdateStatus = async (pendaftaranId, status, note = '') => {
-    if (selectedEvent?.isDummy) {
-      setRegistrants((currentRegistrants) =>
-        currentRegistrants.map((registrant) =>
-          registrant.id === pendaftaranId
-            ? {
-                ...registrant,
-                status,
-                ...(status === 'DITOLAK' ? { alasanPenolakan: note, catatanPenolakan: note } : {}),
-              }
-            : registrant,
-        ),
-      )
-      setToastMessage(status === 'DITERIMA' ? 'Pendaftaran mahasiswa diterima.' : 'Pendaftaran mahasiswa ditolak.')
-      return
-    }
-
     try {
       setUpdatingId(pendaftaranId)
       const updatedRegistrant = await updateStatusPendaftaran(pendaftaranId, status, note)

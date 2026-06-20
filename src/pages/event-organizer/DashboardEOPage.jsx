@@ -22,56 +22,12 @@ import { useNavigate } from 'react-router-dom'
 import Toast from '../../components/ui/Toast'
 import { checkAuth } from '../../services/authService'
 import { deleteKegiatan, getKegiatanList, getKegiatanPendaftaranList } from '../../services/kegiatanService'
+import { addStoredNotification, clearStoredNotifications, getStoredNotifications } from '../../utils/notificationStore'
 import iconEO from '../../../ICONEO.png'
 import EOEventsTable from './components/EOEventsTable'
 import EOLayout from './components/EOLayout'
 
 const EO_TOAST_STORAGE_KEY = 'eoToastMessage'
-
-const notificationItems = [
-  {
-    id: 'notif-registrant-1',
-    title: 'Pendaftar baru masuk',
-    message: 'Alya Maharani baru saja mendaftar ke Intelecta Cup.',
-    time: '2 menit lalu',
-    tone: 'blue',
-  },
-  {
-    id: 'notif-quota-50',
-    title: 'Kuota mencapai 50%',
-    message: 'Seminar Karier sudah mencapai 40 dari 80 kuota peserta.',
-    time: '18 menit lalu',
-    tone: 'green',
-  },
-  {
-    id: 'notif-close-3d',
-    title: 'Pendaftaran hampir ditutup',
-    message: 'Pendaftaran Bootcamp Web akan ditutup dalam 3 hari.',
-    time: '1 jam lalu',
-    tone: 'amber',
-  },
-  {
-    id: 'notif-close-1d',
-    title: 'Pendaftaran ditutup besok',
-    message: 'Form pendaftaran Webinar UI/UX Career Path akan ditutup dalam 1 hari lagi.',
-    time: 'Kemarin',
-    tone: 'red',
-  },
-  {
-    id: 'notif-start-soon',
-    title: 'Kegiatan segera dimulai',
-    message: 'Kepanitiaan Expo Himpunan akan mulai dalam 1 hari.',
-    time: '2 hari lalu',
-    tone: 'purple',
-  },
-  {
-    id: 'notif-password',
-    title: 'Password berhasil diganti',
-    message: 'Password akun Event Organizer kamu berhasil diperbarui.',
-    time: '3 hari lalu',
-    tone: 'green',
-  },
-]
 
 const getStoredUser = () => {
   try {
@@ -165,6 +121,97 @@ const getDateKey = (value) => {
 
 const getEventScheduleDate = (event) => event?.tanggalMulai || event?.tanggal || event?.date
 
+const getRegistrationEndDate = (event) => event?.pendaftaranSelesai || event?.batasPendaftaran || event?.registrationEndDate
+
+const getEventName = (event) => event?.namaKegiatan || event?.name || event?.title || 'Kegiatan'
+
+const getEventQuota = (event) => Number(event?.kuotaPeserta ?? event?.kuota ?? event?.quota ?? 0)
+
+const getEventRegistrantCount = (event) => Number(event?.jumlahPendaftar ?? event?.pendaftar ?? event?.registrants ?? event?.pendaftaranList?.length ?? 0)
+
+const getDaysFromToday = (value) => {
+  const today = getDateValue(new Date())
+  const date = getDateValue(value)
+
+  if (!today || !date) return null
+
+  return Math.round((date - today) / 86400000)
+}
+
+const getRelativeDayLabel = (days) => {
+  if (days === 0) return 'Hari ini'
+  if (days === 1) return '1 hari lagi'
+  return `${days} hari lagi`
+}
+
+const formatNotificationTime = (value) => {
+  const createdAt = new Date(value)
+  if (Number.isNaN(createdAt.getTime())) return 'Baru saja'
+
+  const diffMinutes = Math.max(Math.floor((Date.now() - createdAt.getTime()) / 60000), 0)
+  if (diffMinutes < 1) return 'Baru saja'
+  if (diffMinutes < 60) return `${diffMinutes} menit lalu`
+
+  const diffHours = Math.floor(diffMinutes / 60)
+  if (diffHours < 24) return `${diffHours} jam lalu`
+
+  const diffDays = Math.floor(diffHours / 24)
+  if (diffDays === 1) return 'Kemarin'
+  return `${diffDays} hari lalu`
+}
+
+const buildEventNotifications = (events) => {
+  const notifications = []
+
+  events.forEach((event) => {
+    const eventName = getEventName(event)
+    const registrationDaysLeft = getDaysFromToday(getRegistrationEndDate(event))
+    const eventDaysLeft = getDaysFromToday(getEventScheduleDate(event))
+    const quota = getEventQuota(event)
+    const registrants = getEventRegistrantCount(event)
+
+    if ([3, 1].includes(registrationDaysLeft)) {
+      notifications.push({
+        id: `registration-close-${event.id}-${registrationDaysLeft}`,
+        title: registrationDaysLeft === 3 ? 'Pendaftaran hampir ditutup' : 'Pendaftaran ditutup besok',
+        message: `Pendaftaran ${eventName} akan ditutup dalam ${getRelativeDayLabel(registrationDaysLeft).toLowerCase()}.`,
+        time: getRelativeDayLabel(registrationDaysLeft),
+        tone: registrationDaysLeft === 3 ? 'amber' : 'red',
+      })
+    }
+
+    if ([3, 2, 1].includes(eventDaysLeft)) {
+      notifications.push({
+        id: `event-start-${event.id}-${eventDaysLeft}`,
+        title: 'Kegiatan segera dimulai',
+        message: `${eventName} akan mulai dalam ${getRelativeDayLabel(eventDaysLeft).toLowerCase()}.`,
+        time: getRelativeDayLabel(eventDaysLeft),
+        tone: eventDaysLeft === 1 ? 'purple' : 'blue',
+      })
+    }
+
+    if (quota > 0 && registrants >= quota) {
+      notifications.push({
+        id: `quota-full-${event.id}`,
+        title: 'Kuota peserta penuh',
+        message: `${eventName} sudah mencapai ${registrants} dari ${quota} kuota peserta.`,
+        time: 'Sekarang',
+        tone: 'red',
+      })
+    } else if (quota > 0 && registrants >= Math.ceil(quota * 0.5)) {
+      notifications.push({
+        id: `quota-half-${event.id}`,
+        title: 'Kuota mencapai 50%',
+        message: `${eventName} sudah mencapai ${registrants} dari ${quota} kuota peserta.`,
+        time: 'Sekarang',
+        tone: 'green',
+      })
+    }
+  })
+
+  return notifications
+}
+
 const getInitial = (name) => (name || 'K').trim().charAt(0).toUpperCase()
 
 const getRegistrantName = (registrant) => registrant?.namaMahasiswa || registrant?.nama || registrant?.name || registrant?.user?.name || 'Peserta'
@@ -182,7 +229,6 @@ const eventIconStyles = [
 const eventIconStylesByCategory = {
   SEMINAR: eventIconStyles[0],
   BOOTCAMP: eventIconStyles[1],
-  WEBINAR: eventIconStyles[4],
   LOMBA: eventIconStyles[2],
   KEPANITIAAN: eventIconStyles[3],
 }
@@ -191,26 +237,6 @@ const getEventIconStyle = (event, fallbackIndex = 0) => {
   const category = String(event?.kategori || event?.category || '').trim().toUpperCase()
   return eventIconStylesByCategory[category] || eventIconStyles[fallbackIndex % eventIconStyles.length]
 }
-
-const defaultQuickCards = [
-  { id: 'default-seminar', namaKegiatan: 'Seminar', kategori: 'SEMINAR', isDefault: true },
-  { id: 'default-bootcamp', namaKegiatan: 'Bootcamp', kategori: 'BOOTCAMP', isDefault: true },
-  { id: 'default-kompetisi', namaKegiatan: 'Kompetisi', kategori: 'LOMBA', isDefault: true },
-  { id: 'default-kepanitiaan', namaKegiatan: 'Kepanitiaan', kategori: 'KEPANITIAAN', isDefault: true },
-]
-
-const previewAgendaEvents = [
-  { id: 'preview-agenda-1', namaKegiatan: 'Intelecta Cup', tanggal: new Date() },
-  { id: 'preview-agenda-2', namaKegiatan: 'Seminar Karier', tanggal: new Date() },
-  { id: 'preview-agenda-3', namaKegiatan: 'Bootcamp Web', tanggal: new Date() },
-]
-
-const previewParticipants = [
-  { id: 'preview-participant-1', name: 'Alya Maharani', activity: 'Seminar Karier', status: 'PENDING' },
-  { id: 'preview-participant-2', name: 'Bima Pratama', activity: 'Bootcamp Web', status: 'DITERIMA' },
-  { id: 'preview-participant-3', name: 'Nadia Fitri', activity: 'Kompetisi UI/UX', status: 'PENDING' },
-  { id: 'preview-participant-4', name: 'Rizky Ananda', activity: 'Kepanitiaan Expo', status: 'DITOLAK' },
-]
 
 function DashboardHero() {
   return (
@@ -241,7 +267,7 @@ function EventQuickCards({ events, isLoading, selectedEventId = '', onSelectEven
   const [startIndex, setStartIndex] = useState(0)
   const pageSize = 4
   const realEvents = events.map((event) => ({ ...event, isDefault: false }))
-  const sourceEvents = realEvents.length < pageSize ? [...realEvents, ...defaultQuickCards.slice(realEvents.length)] : realEvents
+  const sourceEvents = realEvents
   const visibleEvents = sourceEvents.slice(startIndex, startIndex + pageSize)
   const totalEvents = sourceEvents.length
   const canGoPrevious = startIndex > 0
@@ -281,6 +307,12 @@ function EventQuickCards({ events, isLoading, selectedEventId = '', onSelectEven
       </div>
 
       <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+        {!isLoading && visibleEvents.length === 0 ? (
+          <div className="rounded-[12px] bg-white px-4 py-8 text-center text-sm font-semibold text-[#A0A6B7] shadow-[0_14px_28px_rgba(41,49,91,0.08)] sm:col-span-2 xl:col-span-4">
+            Belum ada kegiatan. Tambahkan kegiatan pertama untuk mulai melihat data.
+          </div>
+        ) : null}
+
         {visibleEvents.map((event, index) => {
           const iconStyle = getEventIconStyle(event, index)
           const Icon = iconStyle.icon
@@ -321,8 +353,16 @@ function ScheduleCalendar({ events }) {
   const selectedDateKey = getDateKey(selectedDate)
   const dayFormatter = new Intl.DateTimeFormat('id-ID', { weekday: 'short' })
   const fullMonthFormatter = new Intl.DateTimeFormat('id-ID', { month: 'long', year: 'numeric' })
-  const calendarEvents = events.length ? events : previewAgendaEvents
-  const scheduleEvents = calendarEvents.filter((event) => getDateKey(getEventScheduleDate(event)) === selectedDateKey)
+  const calendarEvents = events
+  const agendaEndDate = addDays(selectedDate, visibleDays.length - 1)
+  const agendaStartKey = getDateKey(selectedDate)
+  const agendaEndKey = getDateKey(agendaEndDate)
+  const scheduleEvents = calendarEvents
+    .filter((event) => {
+      const eventDateKey = getDateKey(getEventScheduleDate(event))
+      return eventDateKey && eventDateKey >= agendaStartKey && eventDateKey <= agendaEndKey
+    })
+    .sort((firstEvent, secondEvent) => getDateValue(getEventScheduleDate(firstEvent)) - getDateValue(getEventScheduleDate(secondEvent)))
   const eventDateKeys = new Set(calendarEvents.map((event) => getDateKey(getEventScheduleDate(event))).filter(Boolean))
   const firstVisibleMonth = fullMonthFormatter.format(visibleDays[0])
   const lastVisibleMonth = fullMonthFormatter.format(visibleDays[visibleDays.length - 1])
@@ -379,7 +419,7 @@ function ScheduleCalendar({ events }) {
       <div className="mt-6 rounded-[12px] bg-[#F7F8FF] p-4">
         <p className="text-xs font-black uppercase tracking-wide text-[#A0A6B7]">Agenda dekat</p>
         {scheduleEvents.length === 0 ? (
-          <p className="mt-4 rounded-xl bg-white px-4 py-3 text-xs font-bold text-[#A0A6B7]">Tidak ada agenda di tanggal ini.</p>
+          <p className="mt-4 rounded-xl bg-white px-4 py-3 text-xs font-bold text-[#A0A6B7]">Tidak ada agenda dalam 5 hari dari tanggal ini.</p>
         ) : null}
         {scheduleEvents.slice(0, 2).map((event) => (
           <div key={`agenda-${event.id}`} className="mt-4 flex items-center gap-3">
@@ -409,8 +449,7 @@ function ParticipantsPanel({ events, onViewAll }) {
       status: registrant.status || registrant.statusPendaftaran || 'PENDING',
     }))
   })
-  const displayedParticipantRows = participantRows.length ? participantRows : previewParticipants
-  const visibleParticipants = displayedParticipantRows.slice(0, 3)
+  const visibleParticipants = participantRows.slice(0, 3)
 
   return (
     <section className="mt-8">
@@ -426,6 +465,10 @@ function ParticipantsPanel({ events, onViewAll }) {
       </div>
 
       <div className="mt-5 space-y-4 rounded-[12px] bg-[#F7F8FF] p-4">
+        {visibleParticipants.length === 0 ? (
+          <p className="rounded-xl bg-white px-4 py-3 text-xs font-bold text-[#A0A6B7]">Belum ada participant.</p>
+        ) : null}
+
         {visibleParticipants.map((participant, index) => (
           <div key={`${participant.id}-${participant.name}`} className="flex items-center gap-3">
             <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-sm font-black text-white ${index % 2 === 0 ? 'bg-[#22B8CF]' : 'bg-[#F27B91]'}`}>
@@ -456,6 +499,7 @@ function DashboardEOPage() {
   const [isDeleting, setIsDeleting] = useState(false)
   const [selectedEventId, setSelectedEventId] = useState('')
   const [isNotificationOpen, setIsNotificationOpen] = useState(false)
+  const [storedNotifications, setStoredNotifications] = useState(() => getStoredNotifications())
 
   const handleCreateActivity = () => {
     navigate('/event-organizer/kegiatan/tambah')
@@ -543,6 +587,13 @@ function DashboardEOPage() {
       setSelectedEventId((currentSelectedEventId) => (currentSelectedEventId === eventToDelete.id ? '' : currentSelectedEventId))
       setEventToDelete(null)
       setToastMessage('Kegiatan berhasil dihapus.')
+      const notification = addStoredNotification({
+        title: 'Kegiatan dihapus',
+        message: `${getEventName(eventToDelete)} berhasil dihapus dari daftar kegiatan.`,
+        tone: 'red',
+        type: 'kegiatan-deleted',
+      })
+      setStoredNotifications((currentNotifications) => [notification, ...currentNotifications].slice(0, 30))
     } catch (error) {
       setEventsError(error.message || 'Gagal menghapus kegiatan.')
     } finally {
@@ -561,6 +612,18 @@ function DashboardEOPage() {
   const totalKegiatanAktif = events.filter((event) => event.statusPublikasi === 'AKTIF' || event.status === 'AKTIF').length
   const totalDraft = events.filter((event) => event.statusPublikasi === 'DRAFT' || event.status === 'DRAFT').length
   const participantPanelEvents = selectedEventId ? events.filter((event) => String(event.id) === String(selectedEventId)) : events
+  const notificationItems = [
+    ...storedNotifications.map((item) => ({
+      ...item,
+      time: formatNotificationTime(item.createdAt),
+    })),
+    ...buildEventNotifications(events),
+  ].slice(0, 20)
+
+  const handleClearNotifications = () => {
+    clearStoredNotifications()
+    setStoredNotifications([])
+  }
 
   return (
     <EOLayout title="Kegiatan Event Organizer" organizerName={organizerName} lockViewport>
@@ -611,7 +674,7 @@ function DashboardEOPage() {
               </button>
               <button type="button" onClick={() => setIsNotificationOpen((value) => !value)} className="relative flex h-10 w-10 items-center justify-center rounded-full text-[#5368EA] transition hover:bg-[#F2F4FF]" aria-label="Notifikasi">
                 <Bell className="h-5 w-5" strokeWidth={2.4} />
-                <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-[#FF7048]" />
+                {notificationItems.length > 0 ? <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-[#FF7048]" /> : null}
               </button>
             </div>
             <button type="button" className="flex items-center gap-3 text-right" onClick={() => navigate('/event-organizer/profil')}>
@@ -651,12 +714,17 @@ function DashboardEOPage() {
         </aside>
       </div>
 
-      <NotificationPanel isOpen={isNotificationOpen} onClose={() => setIsNotificationOpen(false)} items={notificationItems} />
+      <NotificationPanel
+        isOpen={isNotificationOpen}
+        onClose={() => setIsNotificationOpen(false)}
+        items={notificationItems}
+        onClear={handleClearNotifications}
+      />
     </EOLayout>
   )
 }
 
-function NotificationPanel({ isOpen, onClose, items }) {
+function NotificationPanel({ isOpen, onClose, items, onClear }) {
   const toneClass = {
     blue: 'bg-[#F0F3FF] text-[#5368EA]',
     green: 'bg-[#E9F9EF] text-[#16A34A]',
@@ -677,12 +745,31 @@ function NotificationPanel({ isOpen, onClose, items }) {
             <h3 className="text-[18px] font-bold text-[#202433]">Notifikasi</h3>
             <p className="mt-1 text-xs font-semibold text-[#A5ABBA]">Pembaruan terbaru dari kegiatanmu.</p>
           </div>
-          <button type="button" onClick={onClose} className="flex h-8 w-8 items-center justify-center rounded-[8px] bg-[#F4F3FC] text-[#596174]" aria-label="Tutup notifikasi">
-            <X className="h-4 w-4" strokeWidth={2.5} />
-          </button>
+          <div className="flex items-center gap-2">
+            {items.length > 0 ? (
+              <button type="button" onClick={onClear} className="h-8 rounded-[8px] bg-[#F4F3FC] px-3 text-[11px] font-bold text-[#5368EA]">
+                Hapus
+              </button>
+            ) : null}
+            <button type="button" onClick={onClose} className="flex h-8 w-8 items-center justify-center rounded-[8px] bg-[#F4F3FC] text-[#596174]" aria-label="Tutup notifikasi">
+              <X className="h-4 w-4" strokeWidth={2.5} />
+            </button>
+          </div>
         </div>
 
         <div className="max-h-[430px] overflow-y-auto px-3 py-3">
+          {items.length === 0 ? (
+            <div className="rounded-[10px] px-3 py-10 text-center">
+              <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-[#F0F3FF] text-[#5368EA]">
+                <Bell className="h-5 w-5" strokeWidth={2.4} />
+              </div>
+              <p className="mt-3 text-sm font-bold text-[#202433]">Belum ada notifikasi</p>
+              <p className="mt-1 text-xs font-semibold leading-relaxed text-[#8B93A6]">
+                Pembaruan kegiatan akan muncul di sini setelah ada aktivitas dari backend.
+              </p>
+            </div>
+          ) : null}
+
           {items.map((item) => (
             <article key={item.id} className="flex gap-3 rounded-[10px] px-3 py-3 transition hover:bg-[#F7F8FE]">
               <div className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${toneClass[item.tone] || toneClass.blue}`}>
@@ -700,7 +787,9 @@ function NotificationPanel({ isOpen, onClose, items }) {
         </div>
 
         <div className="border-t border-[#EEF0F7] bg-[#FAFBFF] px-5 py-3">
-          <p className="text-center text-xs font-extrabold text-[#5368EA]">{items.length} notifikasi terbaru</p>
+          <p className="text-center text-xs font-extrabold text-[#5368EA]">
+            {items.length > 0 ? `${items.length} notifikasi terbaru` : 'Belum ada notifikasi'}
+          </p>
         </div>
       </section>
     </div>

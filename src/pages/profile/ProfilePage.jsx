@@ -4,6 +4,7 @@ import DashboardLayout from '../../components/layout/DashboardLayout'
 import { updateProfile } from '../../services/profileService'
 import EOLayout from '../event-organizer/components/EOLayout'
 import { buildAssetUrl, getStoredUser, notifyProfileUpdated } from '../../utils/userProfile'
+import { addStoredNotification } from '../../utils/notificationStore'
 
 const tabs = [
   { id: 'profile', label: 'Edit Profile' },
@@ -139,6 +140,14 @@ function ProfileContent({ role = 'MAHASISWA' }) {
       setPhotoFile(null)
       setIsEditing(false)
       setStatusMessage('Profil berhasil diperbarui.')
+      if (role === 'EVENT_ORGANIZER') {
+        addStoredNotification({
+          title: 'Profil diperbarui',
+          message: 'Perubahan profil Event Organizer berhasil disimpan.',
+          tone: 'blue',
+          type: 'profile-updated',
+        })
+      }
     } catch (error) {
       setErrorMessage(error.message || 'Gagal memperbarui profil.')
     } finally {
@@ -200,6 +209,14 @@ function ProfileContent({ role = 'MAHASISWA' }) {
 
       setEmailForm({ password: '', oldEmail: emailForm.newEmail.trim(), newEmail: '' })
       setStatusMessage('Email berhasil diperbarui.')
+      if (role === 'EVENT_ORGANIZER') {
+        addStoredNotification({
+          title: 'Email diperbarui',
+          message: `Email akun berhasil diganti ke ${emailForm.newEmail.trim()}.`,
+          tone: 'green',
+          type: 'email-updated',
+        })
+      }
     } catch (error) {
       setErrorMessage(error.message || 'Gagal mengganti email.')
     } finally {
@@ -231,7 +248,7 @@ function ProfileContent({ role = 'MAHASISWA' }) {
   }
 
   const inputType = showPasswords ? 'text' : 'password'
-  const containerClass = role === 'EVENT_ORGANIZER' ? 'w-full' : 'mx-auto max-w-[1120px]'
+  const containerClass = 'w-full'
 
   return (
     <div className="min-h-screen bg-[#F4F3FC] px-5 py-6 lg:px-10 lg:py-9">
@@ -438,8 +455,8 @@ function PanelHeader({ icon: Icon, title, description, danger = false }) {
         <Icon className="h-5 w-5" strokeWidth={2.4} />
       </div>
       <div>
-        <h2 className="text-[22px] font-bold text-[#202433]">{title}</h2>
-        <p className="mt-1 text-sm font-semibold text-[#9BA2B5]">{description}</p>
+        <h2 className="text-[17px] font-semibold text-[#202433]">{title}</h2>
+        <p className="mt-1 text-sm font-medium text-[#9BA2B5]">{description}</p>
       </div>
     </div>
   )
@@ -470,7 +487,7 @@ function ProfilePage({ role = 'MAHASISWA' }) {
   }
 
   return (
-    <DashboardLayout title="Settings" searchPlaceholder="Cari settings...">
+    <DashboardLayout hideTopbar mainClassName="min-h-screen bg-[#F4F3FC] p-0">
       <ProfileContent role={role} />
     </DashboardLayout>
   )

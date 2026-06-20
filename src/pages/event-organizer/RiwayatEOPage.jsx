@@ -120,92 +120,6 @@ const getHistoryAnalytics = (events) => {
   }
 }
 
-const createDummyParticipants = (prefix, programs) =>
-  [
-    ['Alya Maharani', '1301223011', programs[0], 'alya@student.telkomuniversity.ac.id', '081234560011'],
-    ['Bima Pratama', '1301223022', programs[1], 'bima@student.telkomuniversity.ac.id', '081234560022'],
-    ['Nadia Fitri', '1301223033', programs[2], 'nadia@student.telkomuniversity.ac.id', '081234560033'],
-    ['Rizky Ananda', '1301223044', programs[3], 'rizky@student.telkomuniversity.ac.id', '081234560044'],
-    ['Dewi Lestari', '1301223055', programs[0], 'dewi@student.telkomuniversity.ac.id', '081234560055'],
-    ['Farhan Maulana', '1301223066', programs[1], 'farhan@student.telkomuniversity.ac.id', '081234560066'],
-  ].map(([namaMahasiswa, nim, programStudi, email, nomorWhatsApp], index) => ({
-    id: `${prefix}-${index + 1}`,
-    namaMahasiswa,
-    nim,
-    programStudi,
-    email,
-    nomorWhatsApp,
-    status: index % 5 === 3 ? 'DITOLAK' : 'DITERIMA',
-  }))
-
-const dummyHistoryEvents = [
-  {
-    id: 'history-intelecta-cup',
-    namaKegiatan: 'Intelecta Cup',
-    kategori: 'LOMBA',
-    tanggal: '2026-06-12',
-    tanggalMulai: '2026-06-10',
-    tanggalSelesai: '2026-06-12',
-    waktu: '09:00',
-    lokasi: 'Aula Fakultas Informatika',
-    poinTak: 20,
-    completedAt: '2026-06-12T10:00:00.000Z',
-    peserta: createDummyParticipants('history-intelecta', ['S1 Informatika', 'S1 Sistem Informasi', 'S1 Rekayasa Perangkat Lunak', 'S1 Data Sains']),
-  },
-  {
-    id: 'history-seminar-karier',
-    namaKegiatan: 'Seminar Karier',
-    kategori: 'SEMINAR',
-    tanggal: '2026-06-09',
-    tanggalMulai: '2026-06-09',
-    tanggalSelesai: '2026-06-09',
-    waktu: '13:00',
-    lokasi: 'Auditorium GKU',
-    poinTak: 8,
-    completedAt: '2026-06-09T09:30:00.000Z',
-    peserta: createDummyParticipants('history-seminar', ['S1 Manajemen', 'S1 Akuntansi', 'S1 Administrasi Bisnis', 'S1 Ilmu Komunikasi']),
-  },
-  {
-    id: 'history-bootcamp-web',
-    namaKegiatan: 'Bootcamp Web Development',
-    kategori: 'BOOTCAMP',
-    tanggal: '2026-06-05',
-    tanggalMulai: '2026-06-03',
-    tanggalSelesai: '2026-06-05',
-    waktu: '08:30',
-    lokasi: 'Lab Programming FIT',
-    poinTak: 15,
-    completedAt: '2026-06-05T11:20:00.000Z',
-    peserta: createDummyParticipants('history-bootcamp', ['S1 Informatika', 'S1 Sistem Informasi', 'S1 Sistem Komputer', 'S1 Rekayasa Perangkat Lunak']),
-  },
-  {
-    id: 'history-webinar-uiux',
-    namaKegiatan: 'Webinar UI/UX Career Path',
-    kategori: 'WEBINAR',
-    tanggal: '2026-05-29',
-    tanggalMulai: '2026-05-29',
-    tanggalSelesai: '2026-05-29',
-    waktu: '19:00',
-    lokasi: 'Zoom Meeting',
-    poinTak: 5,
-    completedAt: '2026-05-29T13:10:00.000Z',
-    peserta: createDummyParticipants('history-webinar', ['S1 Desain Komunikasi Visual', 'S1 Informatika', 'S1 Ilmu Komunikasi', 'S1 Digital Public Relations']),
-  },
-  {
-    id: 'history-kepanitiaan-expo',
-    namaKegiatan: 'Kepanitiaan Expo Himpunan',
-    kategori: 'KEPANITIAAN',
-    tanggal: '2026-05-20',
-    tanggalMulai: '2026-05-18',
-    tanggalSelesai: '2026-05-20',
-    waktu: '07:30',
-    lokasi: 'Telkom University Landmark Tower',
-    poinTak: 12,
-    completedAt: '2026-05-20T12:00:00.000Z',
-    peserta: createDummyParticipants('history-kepanitiaan', ['S1 Manajemen', 'S1 Ilmu Komunikasi', 'S1 Akuntansi', 'S1 Teknik Industri']),
-  },
-]
-
 function groupByKegiatan(items) {
   const groups = new Map()
 
@@ -273,12 +187,12 @@ function RiwayatEOPage() {
           ...acceptedGroups.filter((event) => !archivedIds.has(String(event.id || event.kegiatanId))),
         ]
 
-        setHistoryEvents(mergedEvents.length > 0 ? mergedEvents : dummyHistoryEvents)
+        setHistoryEvents(mergedEvents)
       })
       .catch((error) => {
         const archivedEvents = getCompletedEvents()
-        setHistoryEvents(archivedEvents.length > 0 ? archivedEvents : dummyHistoryEvents)
-        setErrorMessage(error.message || 'Gagal memuat riwayat peserta. Menampilkan arsip lokal.')
+        setHistoryEvents(archivedEvents)
+        setErrorMessage(error.message || 'Gagal memuat riwayat peserta.')
       })
       .finally(() => {
         setIsLoading(false)

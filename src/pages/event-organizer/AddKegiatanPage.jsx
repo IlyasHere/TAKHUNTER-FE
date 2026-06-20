@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { checkAuth } from '../../services/authService'
 import { createKegiatan } from '../../services/kegiatanService'
+import { addStoredNotification } from '../../utils/notificationStore'
 import EOLayout from './components/EOLayout'
 
 const getStoredUser = () => {
@@ -20,7 +21,6 @@ const ALLOWED_BANNER_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 const CATEGORY_OPTIONS = [
   { value: 'SEMINAR', label: 'Seminar' },
   { value: 'BOOTCAMP', label: 'Bootcamp' },
-  { value: 'WEBINAR', label: 'Webinar' },
   { value: 'LOMBA', label: 'Lomba' },
   { value: 'KEPANITIAAN', label: 'Kepanitiaan' },
 ]
@@ -330,7 +330,14 @@ function AddKegiatanPage() {
 
     try {
       await createKegiatan(buildPayload(statusPublikasi))
-      sessionStorage.setItem(EO_TOAST_STORAGE_KEY, statusPublikasi === 'DRAFT' ? 'Draft kegiatan berhasil disimpan.' : 'Kegiatan berhasil ditambahkan.')
+      const message = statusPublikasi === 'DRAFT' ? 'Draft kegiatan berhasil disimpan.' : 'Kegiatan berhasil ditambahkan.'
+      sessionStorage.setItem(EO_TOAST_STORAGE_KEY, message)
+      addStoredNotification({
+        title: statusPublikasi === 'DRAFT' ? 'Draft kegiatan tersimpan' : 'Kegiatan baru ditambahkan',
+        message: `${form.namaKegiatan} berhasil ${statusPublikasi === 'DRAFT' ? 'disimpan sebagai draft' : 'dipublikasikan'}.`,
+        tone: 'green',
+        type: 'kegiatan-created',
+      })
       navigate('/event-organizer/dashboard')
     } catch (error) {
       setErrorMessage(error.message || 'Gagal menyimpan kegiatan.')

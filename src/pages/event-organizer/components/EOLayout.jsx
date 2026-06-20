@@ -15,6 +15,7 @@ function EOLayout({ title, organizerName, children, lockViewport = false }) {
   const location = useLocation()
   const navigate = useNavigate()
   const [profilePhotoUrl, setProfilePhotoUrl] = useState(() => getProfilePhotoUrl(getStoredUser()))
+  const [isLogoutConfirmOpen, setIsLogoutConfirmOpen] = useState(false)
 
   useEffect(() => {
     const syncProfilePhoto = () => setProfilePhotoUrl(getProfilePhotoUrl(getStoredUser()))
@@ -30,6 +31,7 @@ function EOLayout({ title, organizerName, children, lockViewport = false }) {
 
   const handleLogout = () => {
     localStorage.removeItem('token')
+    localStorage.removeItem('accessToken')
     localStorage.removeItem('user')
     navigate('/login')
   }
@@ -64,7 +66,7 @@ function EOLayout({ title, organizerName, children, lockViewport = false }) {
 
         <button
           type="button"
-          onClick={handleLogout}
+          onClick={() => setIsLogoutConfirmOpen(true)}
           className="mx-8 mb-10 mt-auto flex h-12 items-center gap-4 rounded-2xl px-4 text-[15px] font-bold text-[#A3A9B8] transition hover:bg-[#F8F9FF] hover:text-[#0D329D]"
         >
           <LogOut className="h-5 w-5" strokeWidth={2.25} />
@@ -102,6 +104,33 @@ function EOLayout({ title, organizerName, children, lockViewport = false }) {
         <main className={`${lockViewport ? 'h-full overflow-hidden' : 'min-h-screen'} px-5 py-6 lg:px-0 lg:py-0`}>{children}</main>
       </div>
       </div>
+
+      {isLogoutConfirmOpen ? (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#171B29]/40 px-4 py-8">
+          <div className="w-full max-w-sm rounded-[10px] bg-white p-6 text-center shadow-[0_24px_64px_rgba(23,27,41,0.25)]">
+            <h3 className="text-center text-lg font-bold text-[#202433]">Keluar dari akun?</h3>
+            <p className="mt-2 text-center text-sm font-semibold leading-relaxed text-[#7A8298]">
+              Kamu perlu login lagi untuk mengakses akun ini.
+            </p>
+            <div className="mt-6 flex justify-center gap-3">
+              <button
+                type="button"
+                onClick={() => setIsLogoutConfirmOpen(false)}
+                className="h-10 rounded-[8px] bg-[#F2F4FA] px-5 text-center text-sm font-bold text-[#596174] transition hover:bg-[#E8ECF7]"
+              >
+                Tidak
+              </button>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="h-10 rounded-[8px] bg-[#5368EA] px-5 text-center text-sm font-bold text-white transition hover:bg-[#0D329D]"
+              >
+                Ya, Keluar
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   )
 }

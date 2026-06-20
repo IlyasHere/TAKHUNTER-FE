@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { checkAuth } from '../../services/authService'
 import { getKegiatanDetail, updateKegiatan } from '../../services/kegiatanService'
+import { addStoredNotification } from '../../utils/notificationStore'
 import EOLayout from './components/EOLayout'
 import { getBannerUrl, getRegistrantCount, toTimeInput } from './detailUtils'
 
@@ -21,7 +22,6 @@ const ALLOWED_BANNER_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 const CATEGORY_OPTIONS = [
   { value: 'SEMINAR', label: 'Seminar' },
   { value: 'BOOTCAMP', label: 'Bootcamp' },
-  { value: 'WEBINAR', label: 'Webinar' },
   { value: 'LOMBA', label: 'Lomba' },
   { value: 'KEPANITIAAN', label: 'Kepanitiaan' },
 ]
@@ -62,6 +62,13 @@ const normalizeOptionValue = (value) => String(value || '').trim().toUpperCase()
 const getOptionValue = (value, options) => {
   const normalizedValue = normalizeOptionValue(value)
   return options.find((option) => option.value === normalizedValue || normalizeOptionValue(option.label) === normalizedValue)?.value || ''
+}
+
+const firstFilled = (...values) => values.find((value) => value !== undefined && value !== null && String(value).trim() !== '')
+
+const toDateInput = (value) => {
+  if (!value) return ''
+  return String(value).slice(0, 10)
 }
 
 const isValidOptionalQuota = (value) => {
@@ -161,32 +168,47 @@ function EditKegiatanPage() {
         setOrganizerName(user.name || 'Event Organizer')
         return getKegiatanDetail(id)
       })
-      .then((event) => {
+      .then((response) => {
+        const event = response?.data || response?.kegiatan || response
         if (!event) return
 
-        const statusKegiatan = normalizeOptionValue(event.statusKegiatan || event.statusWajib || event.jenisStatus) || (event.wajib ? 'WAJIB' : 'PILIHAN')
-        const tanggalMulai = event.tanggalMulai || event.tanggal || ''
-        const tanggalSelesai = event.tanggalSelesai || event.tanggal || tanggalMulai
-        const waktuMulai = toTimeInput(event.waktuMulai || event.waktu)
-        const waktuSelesai = toTimeInput(event.waktuSelesai || event.waktuAkhir || event.waktu)
+        const wajib = firstFilled(event.wajib, event.isWajib, event.isMandatory)
+        const statusKegiatan = normalizeOptionValue(firstFilled(event.statusKegiatan, event.statusWajib, event.jenisStatus, event.type)) || (wajib ? 'WAJIB' : 'PILIHAN')
+        const tanggalMulai = toDateInput(firstFilled(event.tanggalMulai, event.tanggal, event.date, event.startDate))
+        const tanggalSelesai = toDateInput(firstFilled(event.tanggalSelesai, event.tanggalAkhir, event.endDate, event.tanggal, event.date, tanggalMulai))
+        const waktuMulai = toTimeInput(firstFilled(event.waktuMulai, event.waktu, event.time, event.startTime))
+        const waktuSelesai = toTimeInput(firstFilled(event.waktuSelesai, event.waktuAkhir, event.endTime, event.waktu, event.time))
+        const pendaftaranMulai = toDateInput(firstFilled(
+          event.pendaftaranMulai,
+          event.tanggalPendaftaranMulai,
+          event.pendaftaranDibuka,
+          event.registrationStartDate,
+        ))
+        const pendaftaranSelesai = toDateInput(firstFilled(
+          event.pendaftaranSelesai,
+          event.tanggalPendaftaranSelesai,
+          event.pendaftaranDitutup,
+          event.batasPendaftaran,
+          event.registrationEndDate,
+        ))
 
         setForm({
-          namaKegiatan: event.namaKegiatan || '',
-          deskripsi: event.deskripsi || '',
-          kategori: getOptionValue(event.kategori, CATEGORY_OPTIONS),
-          tingkatKegiatan: getOptionValue(event.tingkatKegiatan || event.tingkat, LEVEL_OPTIONS),
-          poinTak: String(event.poinTak ?? ''),
+          namaKegiatan: firstFilled(event.namaKegiatan, event.name, event.title) || '',
+          deskripsi: firstFilled(event.deskripsi, event.description) || '',
+          kategori: getOptionValue(firstFilled(event.kategori, event.category), CATEGORY_OPTIONS),
+          tingkatKegiatan: getOptionValue(firstFilled(event.tingkatKegiatan, event.tingkat, event.level), LEVEL_OPTIONS),
+          poinTak: String(firstFilled(event.poinTak, event.pointTak, event.points) ?? ''),
           statusKegiatan: statusKegiatan === 'WAJIB' ? 'WAJIB' : 'PILIHAN',
           statusPublikasi: event.statusPublikasi || 'DRAFT',
           tanggalMulai,
           tanggalSelesai,
           waktuMulai,
           waktuSelesai,
-          modeKegiatan: getOptionValue(event.modeKegiatan || event.mode, MODE_OPTIONS),
-          lokasi: event.lokasi || '',
-          kuotaPeserta: String(event.kuotaPeserta ?? ''),
-          pendaftaranMulai: event.pendaftaranMulai || event.tanggalPendaftaranMulai || '',
-          pendaftaranSelesai: event.pendaftaranSelesai || event.batasPendaftaran || '',
+          modeKegiatan: getOptionValue(firstFilled(event.modeKegiatan, event.mode, event.eventMode), MODE_OPTIONS),
+          lokasi: firstFilled(event.lokasi, event.location) || '',
+          kuotaPeserta: String(firstFilled(event.kuotaPeserta, event.kuota, event.quota, event.targetKuota) ?? ''),
+          pendaftaranMulai,
+          pendaftaranSelesai,
         })
         setCurrentBannerUrl(getBannerUrl(event))
         setRegistrantCount(getRegistrantCount(event))
@@ -326,32 +348,40 @@ function EditKegiatanPage() {
   }
 
   const buildPayload = (statusPublikasi = 'DRAFT') => {
+    const payload = {
+      namaKegiatan: form.namaKegiatan,
+      deskripsi: form.deskripsi,
+      kategori: form.kategori,
+      tingkatKegiatan: form.tingkatKegiatan,
+      poinTak: Number(form.poinTak || 0),
+      wajib: form.statusKegiatan === 'WAJIB',
+      statusKegiatan: form.statusKegiatan,
+      tanggalMulai: form.tanggalMulai,
+      tanggalSelesai: form.tanggalSelesai,
+      tanggal: form.tanggalMulai,
+      waktuMulai: form.waktuMulai ? `${form.waktuMulai}:00` : '',
+      waktuSelesai: form.waktuSelesai ? `${form.waktuSelesai}:00` : '',
+      waktu: form.waktuMulai ? `${form.waktuMulai}:00` : '',
+      modeKegiatan: form.modeKegiatan,
+      lokasi: form.lokasi,
+      kuotaPeserta: Number(form.kuotaPeserta || 0),
+      pendaftaranMulai: form.pendaftaranMulai,
+      pendaftaranSelesai: form.pendaftaranSelesai,
+      batasPendaftaran: form.pendaftaranSelesai,
+      statusPublikasi,
+    }
+
+    if (!bannerFile) {
+      return payload
+    }
+
     const formData = new FormData()
 
-    formData.append('namaKegiatan', form.namaKegiatan)
-    formData.append('deskripsi', form.deskripsi)
-    formData.append('kategori', form.kategori)
-    formData.append('tingkatKegiatan', form.tingkatKegiatan)
-    formData.append('poinTak', String(Number(form.poinTak || 0)))
-    formData.append('wajib', String(form.statusKegiatan === 'WAJIB'))
-    formData.append('statusKegiatan', form.statusKegiatan)
-    formData.append('tanggalMulai', form.tanggalMulai)
-    formData.append('tanggalSelesai', form.tanggalSelesai)
-    formData.append('tanggal', form.tanggalMulai)
-    formData.append('waktuMulai', form.waktuMulai ? `${form.waktuMulai}:00` : '')
-    formData.append('waktuSelesai', form.waktuSelesai ? `${form.waktuSelesai}:00` : '')
-    formData.append('waktu', form.waktuMulai ? `${form.waktuMulai}:00` : '')
-    formData.append('modeKegiatan', form.modeKegiatan)
-    formData.append('lokasi', form.lokasi)
-    formData.append('kuotaPeserta', String(Number(form.kuotaPeserta || 0)))
-    formData.append('pendaftaranMulai', form.pendaftaranMulai)
-    formData.append('pendaftaranSelesai', form.pendaftaranSelesai)
-    formData.append('batasPendaftaran', form.pendaftaranSelesai)
-    formData.append('statusPublikasi', statusPublikasi)
+    Object.entries(payload).forEach(([key, value]) => {
+      formData.append(key, String(value))
+    })
 
-    if (bannerFile) {
-      formData.append('banner', bannerFile)
-    }
+    formData.append('banner', bannerFile)
 
     return formData
   }
@@ -373,7 +403,14 @@ function EditKegiatanPage() {
 
     try {
       await updateKegiatan(id, buildPayload(statusPublikasi))
-      sessionStorage.setItem(EO_TOAST_STORAGE_KEY, statusPublikasi === 'DRAFT' ? 'Draft kegiatan berhasil diperbarui.' : 'Kegiatan berhasil diperbarui.')
+      const message = statusPublikasi === 'DRAFT' ? 'Draft kegiatan berhasil diperbarui.' : 'Kegiatan berhasil diperbarui.'
+      sessionStorage.setItem(EO_TOAST_STORAGE_KEY, message)
+      addStoredNotification({
+        title: 'Kegiatan diperbarui',
+        message: `${form.namaKegiatan} berhasil disimpan perubahannya.`,
+        tone: 'blue',
+        type: 'kegiatan-updated',
+      })
       navigate('/event-organizer/dashboard')
     } catch (error) {
       setErrorMessage(error.message || 'Gagal memperbarui kegiatan.')

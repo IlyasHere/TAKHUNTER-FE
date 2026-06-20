@@ -24,16 +24,27 @@ const parseResponse = async (response, fallbackMessage) => {
   return data
 }
 
-export const updateProfile = async ({ name, email, profilePhoto }) => {
+const getAuthHeader = () => {
   const token = getStoredToken()
 
   if (!token) {
     throw new Error('Token tidak ditemukan. Silakan login ulang.')
   }
 
+  return { Authorization: `Bearer ${token}` }
+}
+
+export const updateProfile = async ({ name, email, phone, organization, city, address, profilePhoto }) => {
+  const authHeader = getAuthHeader()
   const formData = new FormData()
   formData.append('name', name)
   formData.append('email', email)
+  formData.append('phone', phone || '')
+  formData.append('nomorWhatsApp', phone || '')
+  formData.append('organization', organization || '')
+  formData.append('namaOrganisasi', organization || '')
+  formData.append('city', city || '')
+  formData.append('address', address || '')
 
   if (profilePhoto) {
     formData.append('profilePhoto', profilePhoto)
@@ -41,11 +52,48 @@ export const updateProfile = async ({ name, email, profilePhoto }) => {
 
   const response = await fetch(buildApiUrl('/api/auth/profile'), {
     method: 'PUT',
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
+    headers: authHeader,
     body: formData,
   })
 
   return parseResponse(response, 'Gagal memperbarui profil.')
+}
+
+export const changePassword = async ({ currentPassword, newPassword, confirmPassword }) => {
+  const response = await fetch(buildApiUrl('/api/auth/password'), {
+    method: 'PATCH',
+    headers: {
+      ...getAuthHeader(),
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ currentPassword, newPassword, confirmPassword }),
+  })
+
+  return parseResponse(response, 'Gagal mengganti password.')
+}
+
+export const changeEmail = async ({ password, oldEmail, newEmail }) => {
+  const response = await fetch(buildApiUrl('/api/auth/email'), {
+    method: 'PATCH',
+    headers: {
+      ...getAuthHeader(),
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ password, oldEmail, newEmail }),
+  })
+
+  return parseResponse(response, 'Gagal mengganti email.')
+}
+
+export const deleteAccount = async ({ password, reason, description }) => {
+  const response = await fetch(buildApiUrl('/api/auth/profile'), {
+    method: 'DELETE',
+    headers: {
+      ...getAuthHeader(),
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ password, reason, description }),
+  })
+
+  return parseResponse(response, 'Gagal menghapus akun.')
 }

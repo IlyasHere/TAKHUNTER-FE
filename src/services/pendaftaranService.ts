@@ -8,7 +8,6 @@ export interface PendaftaranData {
   programStudi: string;
   email: string;
   nomorWhatsApp: string;
-  alasan: string;
 }
 
 const getStoredToken = () => {
